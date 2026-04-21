@@ -1,0 +1,488 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --teal:#2D7B6B;--teal-dark:#1E5A4E;--teal-light:#4A9B88;--teal-pale:#E8F4F1;--teal-mid:#C5E0D8;
+    --cream:#F5F0E8;--cream-dark:#EDE5D5;--cream-border:#D5C9B5;
+    --text-dark:#1A2E28;--text-mid:#3A5A50;--text-muted:#6B8B82;
+    --white:#FFFFFF;--sand:#FAF7F2;
+  }
+  body{background:transparent;direction:rtl;font-family:'Cairo',sans-serif}
+  .book-wrap{display:flex;flex-direction:column;align-items:center;padding:1rem 0}
+  .page-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+  .page-nav button{font-family:'Cairo',sans-serif;font-size:11px;padding:4px 10px;border-radius:20px;border:0.5px solid var(--teal-mid);background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s}
+  .page-nav button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .page-nav button:hover:not(.active){background:var(--teal-pale);color:var(--teal-dark)}
+  .page{width:100%;max-width:640px;min-height:520px;background:var(--sand);border:0.5px solid var(--cream-border);border-radius:4px;position:relative;overflow:hidden;display:none}
+  .page.active{display:block}
+  .page-inner{padding:2.5rem 3rem;height:100%;display:flex;flex-direction:column}
+
+  /* Decorative leaf SVG corner */
+  .leaf-accent{position:absolute;opacity:0.12}
+  .leaf-accent.tr{top:-10px;left:-10px;transform:rotate(180deg)}
+  .leaf-accent.bl{bottom:-10px;right:-10px}
+
+  /* Cover */
+  .cover-page{background:var(--teal-dark);min-height:580px;justify-content:space-between;padding:0;overflow:hidden}
+  .cover-top{background:var(--teal);padding:2rem 2.5rem 1.5rem;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+  .cover-leaf-bg{position:absolute;bottom:0;left:0;right:0;height:80px;background:var(--teal-dark);clip-path:ellipse(60% 100% at 50% 100%)}
+  .cover-logo-area{display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem}
+  .cover-logo-circle{width:56px;height:56px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:6px;border:1px solid rgba(255,255,255,0.3)}
+  .cover-logo-text{font-size:11px;color:rgba(255,255,255,0.8);letter-spacing:1px;text-align:center}
+  .cover-title{font-family:'Amiri',serif;font-size:42px;font-weight:700;color:#fff;text-align:center;line-height:1.2;margin-bottom:6px}
+  .cover-sub{font-size:13px;color:rgba(255,255,255,0.75);text-align:center;margin-bottom:1.5rem}
+  .cover-bottom{background:var(--teal-dark);padding:1.5rem 2.5rem;display:flex;justify-content:space-between;align-items:center}
+  .cover-tagline{font-family:'Amiri',serif;font-size:14px;color:rgba(255,255,255,0.7);line-height:1.8}
+  .cover-year{font-size:12px;color:rgba(255,255,255,0.5);text-align:left}
+
+  /* Quote block */
+  .quote-block{background:var(--teal);border-radius:8px;padding:1.2rem 1.5rem;margin:1rem 0;position:relative}
+  .quote-mark{font-size:32px;color:rgba(255,255,255,0.3);font-family:Georgia,serif;line-height:0.5;display:block;margin-bottom:8px}
+  .quote-text{font-family:'Amiri',serif;font-size:16px;color:#fff;line-height:1.9}
+
+  /* Section headers */
+  .page-label{font-size:11px;color:var(--teal);letter-spacing:2px;margin-bottom:0.5rem;font-weight:500}
+  .teal-line{width:40px;height:2px;background:var(--teal);margin:0 0 1rem;border-radius:2px}
+  .page-title{font-family:'Amiri',serif;font-size:26px;color:var(--text-dark);margin-bottom:0.5rem;line-height:1.4}
+  .page-body{font-size:13px;color:var(--text-mid);line-height:1.9;margin-bottom:1rem}
+
+  /* Values */
+  .values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem}
+  .value-card{background:var(--white);border:0.5px solid var(--teal-mid);border-radius:10px;padding:1rem;text-align:center;border-top:3px solid var(--teal)}
+  .value-icon{font-size:18px;margin-bottom:6px}
+  .value-title{font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:3px}
+  .value-sub{font-size:10px;color:var(--text-muted)}
+
+  /* Timeline */
+  .timeline{margin-top:1rem;display:flex;flex-direction:column;gap:8px}
+  .tl-item{display:flex;align-items:flex-start;gap:10px}
+  .tl-year{min-width:52px;font-size:11px;font-weight:600;color:var(--teal);padding-top:3px}
+  .tl-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:5px;flex-shrink:0}
+  .tl-line{width:1px;background:var(--teal-mid);flex-shrink:0;margin:13px 0 0;display:none}
+  .tl-text{font-size:12px;color:var(--text-mid);line-height:1.5}
+
+  /* Projects grid */
+  .projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:1rem}
+  .proj-card{background:var(--white);border:0.5px solid var(--cream-border);border-radius:10px;padding:0.9rem;text-align:center}
+  .proj-icon{width:36px;height:36px;background:var(--teal-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:14px}
+  .proj-num{font-size:20px;font-weight:700;color:var(--teal);line-height:1}
+  .proj-title{font-size:11px;color:var(--text-dark);margin-top:4px;font-weight:500;line-height:1.3}
+  .proj-sub{font-size:10px;color:var(--text-muted);margin-top:2px}
+
+  /* Project details */
+  .proj-detail{display:flex;flex-direction:column;gap:14px;margin-top:0.5rem}
+  .pd-item{display:flex;gap:12px;align-items:flex-start;background:var(--white);border-radius:8px;padding:0.8rem 1rem;border:0.5px solid var(--cream-border)}
+  .pd-icon-wrap{width:32px;height:32px;background:var(--teal-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+  .pd-content{flex:1}
+  .pd-title{font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:2px}
+  .pd-text{font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:4px}
+  .pd-stat{font-size:12px;font-weight:600;color:var(--teal);background:var(--teal-pale);display:inline-block;padding:2px 8px;border-radius:20px}
+
+  /* Governance */
+  .gov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:1rem}
+  .gov-card{background:var(--white);border:0.5px solid var(--cream-border);border-radius:10px;padding:0.9rem}
+  .gov-num{width:28px;height:28px;background:var(--teal);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;margin-bottom:6px}
+  .gov-title{font-size:12px;font-weight:600;color:var(--text-dark);margin-bottom:3px}
+  .gov-sub{font-size:11px;color:var(--text-muted);line-height:1.4}
+  .accred{display:flex;gap:6px;flex-wrap:wrap;margin-top:1rem}
+  .badge{font-size:11px;background:var(--teal-pale);border:0.5px solid var(--teal-mid);border-radius:20px;padding:3px 10px;color:var(--teal-dark)}
+
+  /* Impact */
+  .impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:1rem}
+  .imp-card{background:var(--white);border:0.5px solid var(--cream-border);border-radius:10px;padding:0.9rem;text-align:center}
+  .imp-num{font-size:20px;font-weight:700;color:var(--teal)}
+  .imp-label{font-size:10px;color:var(--text-muted);margin-top:4px;line-height:1.4}
+  .progress-bar{background:var(--cream-dark);border-radius:4px;height:8px;margin-top:6px;overflow:hidden}
+  .progress-fill{background:var(--teal);height:100%;border-radius:4px}
+
+  /* Donors */
+  .donor-intro{font-family:'Amiri',serif;font-size:15px;color:var(--text-mid);line-height:2.2;text-align:center;margin:1rem 0}
+  .donor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:0.8rem}
+  .donor-name{font-size:11px;color:var(--text-dark);padding:5px 8px;background:var(--white);border:0.5px solid var(--cream-border);border-radius:6px;text-align:center;line-height:1.4}
+
+  /* Donor names list style */
+  .donor-list-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--teal);border-radius:6px;margin-bottom:6px}
+  .donor-list-item span{font-size:12px;color:#fff;font-weight:500}
+
+  /* Closing */
+  .closing-page{background:var(--teal-dark);justify-content:center;align-items:center;text-align:center;min-height:520px}
+  .closing-quote{background:rgba(255,255,255,0.08);border-radius:12px;padding:2rem 2.5rem;max-width:400px;position:relative}
+  .closing-qmark{font-size:48px;color:rgba(255,255,255,0.2);font-family:Georgia,serif;line-height:0.6;display:block;margin-bottom:12px}
+  .closing-text{font-family:'Amiri',serif;font-size:15px;color:rgba(255,255,255,0.9);line-height:2.4}
+  .closing-thanks{font-family:'Amiri',serif;font-size:32px;color:#fff;margin-top:2rem;display:block}
+  .closing-sub{font-size:12px;color:rgba(255,255,255,0.6);margin-top:0.5rem}
+
+  /* TOC */
+  .toc-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--cream-border)}
+  .toc-num{font-size:11px;color:var(--teal);font-weight:600;min-width:24px}
+  .toc-title{font-size:13px;color:var(--text-dark);flex:1;padding-right:8px}
+  .toc-dot{flex:1;border-bottom:1px dotted var(--cream-border);margin:0 8px}
+</style>
+
+<div class="book-wrap" dir="rtl">
+  <div class="page-nav" id="nav">
+    <button class="active" onclick="goTo(0)">الغلاف</button>
+    <button onclick="goTo(1)">المحتويات</button>
+    <button onclick="goTo(2)">المقدمة</button>
+    <button onclick="goTo(3)">من نحن</button>
+    <button onclick="goTo(4)">مشاريعنا</button>
+    <button onclick="goTo(5)">التفاصيل</button>
+    <button onclick="goTo(6)">الحوكمة</button>
+    <button onclick="goTo(7)">الأثر</button>
+    <button onclick="goTo(8)">الداعمون</button>
+    <button onclick="goTo(9)">الأسماء</button>
+    <button onclick="goTo(10)">الختام</button>
+  </div>
+
+  <!-- Cover -->
+  <div class="page active" id="p0">
+    <div class="page-inner cover-page">
+      <div class="cover-top">
+        <div class="cover-logo-area">
+          <div class="cover-logo-circle">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M14 4 C14 4 8 8 8 14 C8 20 14 24 14 24 C14 24 20 20 20 14 C20 8 14 4 14 4Z" fill="rgba(255,255,255,0.6)"/>
+              <path d="M10 10 C10 10 6 12 6 16" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M18 10 C18 10 22 12 22 16" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="cover-logo-text">مكتب شؤون عائلة الراجحي</div>
+        </div>
+        <div class="cover-title">كتاب الداعمين</div>
+        <div class="cover-sub">من وصايا الأمس... إلى أثر اليوم</div>
+        <div class="cover-leaf-bg"></div>
+      </div>
+      <div class="cover-bottom">
+        <div class="cover-tagline">مسيرة عطاء ممتدة منذ ١٤٠٨هـ<br><span style="font-size:11px;color:rgba(255,255,255,0.5)">alrajhifamily.net</span></div>
+        <div class="cover-year">١٤٤٧هـ<br>٢٠٢٦م</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="page" id="p1">
+    <div class="page-inner">
+      <div class="page-label">فهرس المحتويات</div>
+      <div class="teal-line"></div>
+      <div class="page-title">المحتويات</div>
+      <div style="margin-top:1rem">
+        <div class="toc-item"><span class="toc-num">٠١</span><span class="toc-title">المقدمة</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٢</span><span class="toc-title">من نحن</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٣</span><span class="toc-title">مشاريعنا</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٤</span><span class="toc-title">تفاصيل المشاريع</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٥</span><span class="toc-title">الحوكمة</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٦</span><span class="toc-title">الميزانية والأثر</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٧</span><span class="toc-title">داعمون ومتبرعون</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٨</span><span class="toc-title">أسماء الداعمين</span><span class="toc-dot"></span></div>
+        <div class="toc-item"><span class="toc-num">٠٩</span><span class="toc-title">كلمة ختامية</span><span class="toc-dot"></span></div>
+      </div>
+      <div style="margin-top:auto">
+        <div style="background:var(--teal);border-radius:8px;padding:1rem 1.2rem;display:flex;align-items:center;gap:12px">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="rgba(255,255,255,0.5)" stroke-width="1"/><path d="M10 3 C10 3 6 6 6 10 C6 14 10 17 10 17 C10 17 14 14 14 10 C14 6 10 3 10 3Z" fill="rgba(255,255,255,0.5)"/></svg>
+          <div><div style="font-size:11px;color:rgba(255,255,255,0.7)">alrajhifamily.net</div><div style="font-size:10px;color:rgba(255,255,255,0.5)">مسيرة عطاء منذ ١٤٠٨هـ</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Intro -->
+  <div class="page" id="p2">
+    <div class="page-inner">
+      <div class="page-label">المقدمة</div>
+      <div class="teal-line"></div>
+      <div class="quote-block">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">في عائلةٍ لم تكن الوصايا فيها كلماتٍ تُروى،<br>بل عهودًا تُحيا، بدأ الطريق من نية صادقة،<br>ومن قلوبٍ آمنت أن العطاء امتدادٌ لا ينقطع.</div>
+      </div>
+      <div class="page-body">
+        ومنذ ذلك الحين، لم يكن العمل مجرد مبادرات، بل مسيرة تُبنى، وأثر يُغرس، وحكاية تُكتب في حياة كل من مسّها هذا العطاء. ومن هذا الإرث المبارك، واصل مكتب شؤون عائلة الراجحي رسالة العطاء بعناية، حافظًا للقيم، ومجددًا في الوسائل.
+      </div>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-icon">🌱</div>
+          <div class="value-title">الاستدامة</div>
+          <div class="value-sub">عطاء متجدد عبر الأجيال</div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">⚖️</div>
+          <div class="value-title">الحوكمة</div>
+          <div class="value-sub">منهجية مؤسسية محكمة</div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">✨</div>
+          <div class="value-title">الأثر</div>
+          <div class="value-sub">تغيير حقيقي في الحياة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Who we are -->
+  <div class="page" id="p3">
+    <div class="page-inner">
+      <div class="page-label">من نحن</div>
+      <div class="teal-line"></div>
+      <div class="page-title">حكاية عائلة... ومسيرة مؤسسية</div>
+      <div class="page-body">في عام ١٤٠٨هـ، تحولت الفكرة إلى كيان، وتجلّت الرؤية في مكتب حمل على عاتقه خدمة العائلة وأوقافها، مستندًا إلى إرث من القيم، وممتدًا بروح الوقف.</div>
+      <div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:0.6rem">محطات في مسيرتنا</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-year">١٤٠٨هـ</div><div class="tl-dot"></div><div class="tl-text">تأسيس المكتب وإطلاق المشاريع التنموية</div></div>
+        <div class="tl-item"><div class="tl-year">١٤١٢هـ</div><div class="tl-dot"></div><div class="tl-text">إطلاق مشروع إنفاذ الوصايا</div></div>
+        <div class="tl-item"><div class="tl-year">١٤٢٥هـ</div><div class="tl-dot"></div><div class="tl-text">ترميم المقصورة وإطلاق جائزة التفوق</div></div>
+        <div class="tl-item"><div class="tl-year">١٤٤١هـ</div><div class="tl-dot"></div><div class="tl-text">إطلاق تطبيق العائلة والتحول الرقمي</div></div>
+        <div class="tl-item"><div class="tl-year">١٤٤٥هـ</div><div class="tl-dot"></div><div class="tl-text">تسجيل مقصورة البكيرية معلمًا تراثيًا</div></div>
+        <div class="tl-item"><div class="tl-year">١٤٤٧هـ</div><div class="tl-dot"></div><div class="tl-text">إطلاق خدمة فزعة أهل</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <div class="page" id="p4">
+    <div class="page-inner">
+      <div class="page-label">مشاريعنا</div>
+      <div class="teal-line"></div>
+      <div class="page-title">أبرز ما حققناه معًا</div>
+      <div class="projects-grid">
+        <div class="proj-card">
+          <div class="proj-icon">🤲</div>
+          <div class="proj-num">46,380<span style="font-size:11px">+</span></div>
+          <div class="proj-title">كفالة الأيتام والأرامل</div>
+          <div class="proj-sub">حالة شهرية</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-icon">💍</div>
+          <div class="proj-num">331<span style="font-size:11px">+</span></div>
+          <div class="proj-title">تيسير الزواج — ألفة</div>
+          <div class="proj-sub">حالة دعم</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-icon">🏠</div>
+          <div class="proj-num">2,047<span style="font-size:11px">+</span></div>
+          <div class="proj-title">الإسكان الوقفي</div>
+          <div class="proj-sub">حالة إعانة</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-icon">📜</div>
+          <div class="proj-num">40<span style="font-size:11px">+</span></div>
+          <div class="proj-title">إنفاذ الوصايا</div>
+          <div class="proj-sub">وصية موثقة</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-icon">🏥</div>
+          <div class="proj-num">823<span style="font-size:11px">+</span></div>
+          <div class="proj-title">دعم صحي — مساند</div>
+          <div class="proj-sub">حالة علاج</div>
+        </div>
+        <div class="proj-card">
+          <div class="proj-icon">🏆</div>
+          <div class="proj-num" style="font-size:13px">منذ<br>١٤٢٥هـ</div>
+          <div class="proj-title">جائزة التفوق</div>
+          <div class="proj-sub">استمرار العطاء</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project details -->
+  <div class="page" id="p5">
+    <div class="page-inner">
+      <div class="page-label">تفاصيل المشاريع</div>
+      <div class="teal-line"></div>
+      <div class="proj-detail">
+        <div class="pd-item">
+          <div class="pd-icon-wrap">🤲</div>
+          <div class="pd-content">
+            <div class="pd-title">كفالة الأيتام والأرامل</div>
+            <div class="pd-text">يجد اليتيم والأرملة والمحتاج يدًا قريبة تمنحهم الاستقرار والطمأنينة</div>
+            <span class="pd-stat">+46,380 شهرياً · +11,595 موسمياً</span>
+          </div>
+        </div>
+        <div class="pd-item">
+          <div class="pd-icon-wrap">💍</div>
+          <div class="pd-content">
+            <div class="pd-title">تيسير الزواج — مشروع ألفة</div>
+            <div class="pd-text">عون للشباب يخفف الأعباء ويقرّب المسافات نحو الاستقرار</div>
+            <span class="pd-stat">+331 حالة دعم</span>
+          </div>
+        </div>
+        <div class="pd-item">
+          <div class="pd-icon-wrap">🏠</div>
+          <div class="pd-content">
+            <div class="pd-title">الإسكان الوقفي</div>
+            <div class="pd-text">بيت آمن يغير حياة أسرة كاملة ويعيد ترتيب الحياة من جديد</div>
+            <span class="pd-stat">+2,047 حالة إعانة مسكن</span>
+          </div>
+        </div>
+        <div class="pd-item">
+          <div class="pd-icon-wrap">🏥</div>
+          <div class="pd-content">
+            <div class="pd-title">دعم صحي — مساند</div>
+            <div class="pd-text">حين يكون المرض أقسى من القدرة، يأتي الدعم ليكون الفارق</div>
+            <span class="pd-stat">+823 حالة علاج</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Governance -->
+  <div class="page" id="p6">
+    <div class="page-inner">
+      <div class="page-label">الحوكمة</div>
+      <div class="teal-line"></div>
+      <div class="page-title">منظومة حوكمة مؤسسية متكاملة</div>
+      <div class="page-body" style="margin-bottom:0.5rem">في العمل الخيري لا يكفي أن تكون النوايا صادقة، بل لا بد أن تُدار بمنهج يضمن استدامتها وعدالتها وفاعليتها.</div>
+      <div class="gov-grid">
+        <div class="gov-card">
+          <div class="gov-num">١</div>
+          <div class="gov-title">وضوح الأدوار</div>
+          <div class="gov-sub">تحديد دقيق للمسؤوليات والصلاحيات</div>
+        </div>
+        <div class="gov-card">
+          <div class="gov-num">٢</div>
+          <div class="gov-title">الشفافية</div>
+          <div class="gov-sub">توثيق جميع العمليات التشغيلية والمالية</div>
+        </div>
+        <div class="gov-card">
+          <div class="gov-num">٣</div>
+          <div class="gov-title">التقنية</div>
+          <div class="gov-sub">حلول رقمية لتسهيل الإجراءات وحفظ البيانات</div>
+        </div>
+        <div class="gov-card">
+          <div class="gov-num">٤</div>
+          <div class="gov-title">الاستدامة</div>
+          <div class="gov-sub">متابعة الأثر وقياس الأداء بانتظام</div>
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--teal);margin:1rem 0 0.5rem">الاعتمادات</div>
+      <div class="accred">
+        <span class="badge">هيئة الأوقاف</span>
+        <span class="badge">مركز تنمية القطاع غير الربحي</span>
+        <span class="badge">صندوق عائلي معتمد</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Impact -->
+  <div class="page" id="p7">
+    <div class="page-inner">
+      <div class="page-label">الميزانية والأثر</div>
+      <div class="teal-line"></div>
+      <div class="page-title">الأرقام... حكايات عطاء</div>
+      <div class="impact-grid">
+        <div class="imp-card">
+          <div class="imp-num">46,380+</div>
+          <div class="imp-label">أسرة مستفيدة شهريًا</div>
+        </div>
+        <div class="imp-card">
+          <div class="imp-num">823+</div>
+          <div class="imp-label">حالة علاج طبي</div>
+        </div>
+        <div class="imp-card">
+          <div class="imp-num">2,047+</div>
+          <div class="imp-label">حالة إسكان</div>
+        </div>
+        <div class="imp-card">
+          <div class="imp-num">331+</div>
+          <div class="imp-label">زواج مدعوم</div>
+        </div>
+        <div class="imp-card">
+          <div class="imp-num">91,500+</div>
+          <div class="imp-label">صائم مفطر</div>
+        </div>
+        <div class="imp-card">
+          <div class="imp-num">350+</div>
+          <div class="imp-label">أضحية</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;background:var(--white);border-radius:10px;padding:0.9rem 1rem;border:0.5px solid var(--cream-border)">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--text-mid)">نسبة تنفيذ البرامج</span>
+          <span style="font-size:12px;font-weight:600;color:var(--teal)">92%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+      </div>
+      <div style="margin-top:1rem;text-align:center">
+        <div style="font-size:13px;font-weight:600;color:var(--text-dark)">كن شريكًا في مسيرة العطاء</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">معًا نصنع أثرًا يمتد عبر الأجيال</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Donors intro -->
+  <div class="page" id="p8">
+    <div class="page-inner">
+      <div class="page-label">داعمون ومتبرعون</div>
+      <div class="teal-line"></div>
+      <div class="page-title">شركاء الأثر والعطاء</div>
+      <div class="page-body">شكرًا لكل من ساهم في دعم مسيرتنا وتحقيق أثر يستدام.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:0.5rem">
+        <div class="donor-list-item"><span>أبرز الداعمين الكرام</span></div>
+      </div>
+      <div class="quote-block" style="margin-top:1rem">
+        <span class="quote-mark" style="font-size:24px">"</span>
+        <div class="quote-text" style="font-size:14px">
+          لأن مسيرة الخير لا تقوم بعد توفيق الله<br>
+          إلا بسواعد المخلصين،<br>
+          فإننا نعتز بكل من أسهم في دعم هذه المسيرة المباركة.
+        </div>
+      </div>
+      <div style="margin-top:1rem;font-size:12px;color:var(--text-muted);text-align:center">
+        ونسجل هنا أسماء الداعمين الكرام تقديرًا لعطائهم ووفاءً لمساهماتهم
+      </div>
+    </div>
+  </div>
+
+  <!-- Donor names -->
+  <div class="page" id="p9">
+    <div class="page-inner">
+      <div class="page-label">أسماء الداعمين</div>
+      <div class="teal-line"></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:0.8rem">نفخر بشراكتهم، ونعتز بعطائهم</div>
+      <div class="donor-grid" id="donorList"></div>
+    </div>
+  </div>
+
+  <!-- Closing -->
+  <div class="page" id="p10">
+    <div class="page-inner closing-page">
+      <div class="closing-quote">
+        <span class="closing-qmark">"</span>
+        <div class="closing-text">
+          إن ما تحقق من منجزات،<br>
+          وما امتد من أثر،<br>
+          كان بعد فضل الله<br>
+          ثم بدعمكم ومساندتكم.<br><br>
+          فلكم منا خالص الشكر،<br>
+          وعظيم الامتنان،<br>
+          ونسأل الله أن يبارك في عطائكم.
+        </div>
+      </div>
+      <div style="margin-top:1.5rem;text-align:center">
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:4px">بكم يستمر العطاء · وبكم نصنع المستقبل</div>
+        <span class="closing-thanks">شكرًا لكم</span>
+        <div class="closing-sub" style="margin-top:8px">alrajhifamily.net</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages = document.querySelectorAll('.page');
+const navBtns = document.querySelectorAll('#nav button');
+function goTo(i){
+  pages.forEach(p=>p.classList.remove('active'));
+  navBtns.forEach(b=>b.classList.remove('active'));
+  pages[i].classList.add('active');
+  navBtns[i].classList.add('active');
+}
+const grid = document.getElementById('donorList');
+const names = ['اسم الداعم الأول','اسم الداعم الثاني','اسم الداعم الثالث','اسم الداعم الرابع','اسم الداعم الخامس','اسم الداعم السادس','اسم الداعم السابع','اسم الداعم الثامن','اسم الداعم التاسع','اسم الداعم العاشر','اسم الداعم الحادي عشر','اسم الداعم الثاني عشر','اسم الداعم الثالث عشر','اسم الداعم الرابع عشر','اسم الداعم الخامس عشر','اسم الداعم السادس عشر','اسم الداعم السابع عشر','اسم الداعم الثامن عشر','اسم الداعم التاسع عشر','اسم الداعم العشرون','اسم الداعم الحادي والعشرون','اسم الداعم الثاني والعشرون','اسم الداعم الثالث والعشرون','اسم الداعم الرابع والعشرون','اسم الداعم الخامس والعشرون','اسم الداعم السادس والعشرون','اسم الداعم السابع والعشرون','اسم الداعم الثامن والعشرون','اسم الداعم التاسع والعشرون','اسم الداعم الثلاثون'];
+names.forEach(n=>{
+  const el=document.createElement('div');
+  el.className='donor-name';
+  el.textContent=n;
+  grid.appendChild(el);
+});
+</script>
